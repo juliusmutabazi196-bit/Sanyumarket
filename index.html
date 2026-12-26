@@ -12,7 +12,7 @@ header{background:#FF6B00;color:#fff;padding:12px 14px;position:sticky;top:0;z-i
 .mito b{font-size:18px}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px}
 .cat{background:#fff;border-radius:14px;padding:12px 4px;text-align:center;font-size:12px;cursor:pointer;box-shadow:0 1px 4px #0001}
-.cat span{font-size:24px;display:block}
+.cat span{font-size:24px;display:block}.cat.on{outline:2px solid #FF6B00}
 .card{background:#fff;margin:0 14px 14px;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
 .btn{background:#FF6B00;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;width:100%;font-size:16px}
@@ -35,7 +35,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 
 <div class="mito">📍 <b>Now in Mitooma!</b><br><small>Buy & Sell in the Whole Uganda • Free to Post</small></div>
 
-<!-- HOME -->
 <div id="page-home">
 <div class="cats" id="cats"></div>
 <div class="card"><b>🔥 Trending in Uganda</b><br><small>Fresh ads near you</small></div>
@@ -43,22 +42,22 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <div class="card"><b>How to Sell on Sanyu</b><br>1. Tap Sell below → 2. Add photo & price → 3. Buyers WhatsApp you. It's FREE.<br><br><b>How to Buy</b><br>Search → Tap ad → Chat on WhatsApp. Meet in a public place.</div>
 </div>
 
-<!-- SELL -->
 <div id="page-sell" class="hide"><div class="card"><h2 style="margin:0">Post an Ad — FREE</h2>
 <input id="title" placeholder="What are you selling? e.g. Goat, iPhone 11">
 <input id="price" type="number" placeholder="Price in UGX">
 <select id="category"><option>Vehicles</option><option>Property</option><option>Phones & Tablets</option><option>Electronics</option><option>Home & Furniture</option><option>Fashion</option><option>Health & Beauty</option><option>Beauty & Personal</option><option>Sports & Outdoors</option><option>Services</option><option>Repair & Construction</option><option>Commercial Equipment</option><option>Leisure & Activities</option><option>Babies & Kids</option><option>Food, Agriculture & Farming</option><option>Animals & Pets</option><option>Jobs</option><option>Seeking Work - CVs</option><option>Business & Industry</option><option>Other</option></select>
 <input id="location" placeholder="Location e.g. Mitooma, Kabira, Ruhinda">
 <input id="phone" placeholder="WhatsApp / Phone e.g. 0700...">
-<input id="image" placeholder="Image link (optional)">
+<label style="font-weight:700;font-size:14px">📸 Photo of what you are selling</label>
+<input type="file" id="imageFile" accept="image/*" onchange="previewPhoto(event)">
+<img id="preview" style="width:100%;border-radius:12px;display:none;margin-top:8px">
+<p style="font-size:13px;color:#666;margin:4px 0">Buyers trust ads with photos 3x more!</p>
 <textarea id="desc" placeholder="Describe it..."></textarea>
 <button class="btn" onclick="postAd()">Post My Ad →</button><p id="msg"></p></div></div>
 
-<!-- SAVED -->
 <div id="page-saved" class="hide"><div class="card"><h2 style="margin:0">❤️ Saved Ads</h2><p>Tap ❤️ on any ad to save it here.</p></div><div id="savedList" class="grid"></div></div>
 
-<!-- PROFILE -->
-<div id="page-profile" class="hide"><div class="card"><h2 style="margin:0">👤 My Sanyu</h2><p>Sanyu Market — Buy & Sell in Whole Uganda<br>Mitooma • Kampala • Jinja • Gulu • Mbale • All Districts</p><p><b>Need help?</b> Post your ad and buyers will WhatsApp you directly.</p><a href="https://sanyumarket.onrender.com" style="color:#FF6B00;font-weight:700">sanyumarket.onrender.com</a></div></div>
+<div id="page-profile" class="hide"><div class="card"><h2 style="margin:0">👤 My Sanyu</h2><p>Sanyu Market — Buy & Sell in Whole Uganda<br>Mitooma • Kampala • Jinja • Gulu • Mbale • All Districts</p><p><b>Need help?</b> Post your ad and buyers will WhatsApp you directly.</p></div></div>
 
 <nav class="nav">
 <button onclick="show('home',this)" class="active"><b>🏠</b>Home</button>
@@ -69,16 +68,37 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 
 <script>
 const API='/api/ads';
-let allAds=[], curCat='', saved=JSON.parse(localStorage.getItem('sanyu_saved')||'[]');
+let allAds=[], curCat='', saved=JSON.parse(localStorage.getItem('sanyu_saved')||'[]'), photoData="";
 const CATS=[['🚗','Vehicles'],['🏠','Property'],['📱','Phones & Tablets'],['💻','Electronics'],['🛋️','Home & Furniture'],['👗','Fashion'],['💄','Health & Beauty'],['💇','Beauty & Personal'],['⚽','Sports & Outdoors'],['🔧','Services'],['🏗️','Repair & Construction'],['🏭','Commercial Equipment'],['🎉','Leisure & Activities'],['👶','Babies & Kids'],['🌾','Food, Agriculture & Farming'],['🐐','Animals & Pets'],['💼','Jobs'],['📄','Seeking Work - CVs'],['🏢','Business & Industry'],['✨','Other']];
-document.getElementById('cats').innerHTML=CATS.map(c=>`<div class="cat" onclick="setCat('${c[1]}')"><span>${c[0]}</span>${c[1]}</div>`).join('');
-function setCat(c){curCat=(curCat===c?'':c);render();}
+function renderCats(){document.getElementById('cats').innerHTML=CATS.map(c=>`<div class="cat ${curCat===c[1]?'on':''}" onclick="setCat('${c[1]}')"><span>${c[0]}</span>${c[1]}</div>`).join('');}
+renderCats();
+function setCat(c){curCat=(curCat===c?'':c);renderCats();render();}
 function show(p,el){['home','sell','saved','profile'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hide',x!==p));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));el.classList.add('active');if(p==='saved')renderSaved();}
 function toggleSave(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];localStorage.setItem('sanyu_saved',JSON.stringify(saved));render();}
-function adCard(a){const isS=saved.includes(a.id);return `<div class="ad"><div class="heart" onclick="toggleSave(${a.id})">${isS?'❤️':'🤍'}</div>${a.image_url?`<img src="${a.image_url}">`:''}<div><div class="price">UGX ${Number(a.price).toLocaleString()}</div><b>${a.title}</b><br><small>${a.category||''} • ${a.location||''}</small><br><span class="badge">✅ Verified on Sanyu</span><p>${a.description||''}</p><a href="https://wa.me/256${String(a.phone||'').replace(/^0/,'')}" target="_blank" style="color:#25D366;font-weight:700">Chat on WhatsApp →</a></div></div>`}
+function adCard(a){const isS=saved.includes(a.id);return `<div class="ad"><div class="heart" onclick="toggleSave(${a.id})">${isS?'❤️':'🤍'}</div>${a.image_url?`<img src="${a.image_url}">`:`<div style="height:130px;background:#ffe8d6;display:flex;align-items:center;justify-content:center;font-size:40px">🧡</div>`}<div><div class="price">UGX ${Number(a.price).toLocaleString()}</div><b>${a.title}</b><br><small>${a.category||''} • ${a.location||''}</small><br><span class="badge">✅ Verified on Sanyu</span><p>${a.description||''}</p><a href="https://wa.me/256${String(a.phone||'').replace(/^0/,'')}" target="_blank" style="color:#25D366;font-weight:700">Chat on WhatsApp →</a></div></div>`}
 async function load(){try{const r=await fetch(API);allAds=await r.json();render();}catch(e){document.getElementById('list').innerHTML='Could not load. Refresh.'}}
 function render(){const q=document.getElementById('q').value.toLowerCase();const loc=document.getElementById('locFilter').value.toLowerCase();let f=allAds.filter(a=>{return (!q||(a.title+' '+a.description).toLowerCase().includes(q))&&(!curCat||a.category===curCat)&&(!loc||(a.location||'').toLowerCase().includes(loc))});document.getElementById('list').innerHTML=f.length?f.map(adCard).join(''):`<p style="padding:0 14px">No ads ${curCat||loc||q?'for this filter':'yet'}. Be first to post!</p>`}
 function renderSaved(){let f=allAds.filter(a=>saved.includes(a.id));document.getElementById('savedList').innerHTML=f.length?f.map(adCard).join(''):'<p style="padding:0 14px">No saved ads yet.</p>'}
-async function postAd(){const body={title:title.value,price:price.value,category:category.value,location:location.value,phone:phone.value,image_url:image.value,description:desc.value};if(!body.title||!body.price){alert('Add title and price');return}document.getElementById('msg').innerText='Posting...';await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});document.getElementById('msg').innerText='✅ Posted! Everyone can see it now.';load();show('home',document.querySelector('.nav button'));}
+function previewPhoto(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.createElement('canvas'); const max=800;
+      let w=img.width,h=img.height; if(w>max){h=h*max/w;w=max;}
+      canvas.width=w; canvas.height=h; canvas.getContext('2d').drawImage(img,0,0,w,h);
+      photoData=canvas.toDataURL('image/jpeg',0.7);
+      const p=document.getElementById('preview'); p.src=photoData; p.style.display='block';
+    }; img.src=ev.target.result;
+  }; reader.readAsDataURL(file);
+}
+async function postAd(){
+  const body={title:document.getElementById('title').value,price:document.getElementById('price').value,category:document.getElementById('category').value,location:document.getElementById('location').value,phone:document.getElementById('phone').value,image_url:photoData,description:document.getElementById('desc').value};
+  if(!body.title||!body.price){alert('Add title and price');return;}
+  if(!photoData){if(!confirm('No photo added. Post without photo?')) return;}
+  document.getElementById('msg').innerText='Posting your photo...';
+  try{await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});document.getElementById('msg').innerText='✅ Posted! Everyone can see your photo now.';photoData="";document.getElementById('preview').style.display='none';load();show('home',document.querySelector('.nav button'));}catch(e){document.getElementById('msg').innerText='Failed. Try again.';}
+}
 load();
 </script></body></html>
