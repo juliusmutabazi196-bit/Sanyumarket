@@ -26,11 +26,15 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 .nav button{flex:1;border:0;background:#fff;padding:10px 0;font-size:12px}
 .nav b{font-size:20px;display:block}.active{color:#FF6B00}
 .hide{display:none}
-/* --- ONLY NEW STYLES FOR NEW FEATURES --- */
 .statsbar{display:flex;gap:8px;padding:10px 14px 0}.statbox{flex:1;background:#fff;border-radius:12px;padding:8px;text-align:center;box-shadow:0 1px 4px #0001}.statbox b{color:#FF6B00;font-size:16px;display:block}.statbox span{font-size:11px}
 .commentbox{background:#f8fafc;border-radius:10px;padding:8px;margin-top:6px;font-size:13px}
 .smallbtn{background:#fff;color:#FF6B00;border:1px solid #FF6B00;padding:8px;border-radius:8px;font-weight:700;cursor:pointer;flex:1}
 .bannedbox{background:#fee2e2;color:#991b1b;padding:8px;border-radius:8px;font-size:12px;margin-top:6px;font-weight:700}
+/* ONLY NEW FOR PHOTOS */
+.photobox{border:2px dashed #FF6B00;border-radius:12px;padding:12px;text-align:center;background:#fff7ed}
+.photobox input{border:0;margin:0}
+.preview{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.preview img{width:80px;height:80px;object-fit:cover;border-radius:10px;border:2px solid #FF6B00}
+.thumbs{display:flex;gap:4px;margin-top:6px}.thumbs img{width:32px;height:32px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid #ddd}.thumbs img.on{border-color:#FF6B00}
 </style></head><body>
 
 <header><div class="top"><div class="logo">🧡 Sanyu</div>
@@ -40,7 +44,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 
 <div class="mito">📍 <b>Now in Mitooma!</b><br><small>Buy & Sell in the Whole Uganda • Free to Post</small></div>
 
-<!-- ONLY NEW: PRODUCT COUNT BAR - ADDED, NOTHING CHANGED -->
 <div class="statsbar">
 <div class="statbox"><b id="totalProducts">0</b><span>Products in Store</span></div>
 <div class="statbox"><b id="totalSellers">0</b><span>Sellers</span></div>
@@ -56,14 +59,19 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <div class="card"><b>How to Sell on Sanyu</b><br>1. Tap Sell below → 2. Add photo & price → 3. Buyers WhatsApp you. It's FREE.<br><br><b>How to Buy</b><br>Search → Tap ad → Chat on WhatsApp. Meet in a public place.</div>
 </div>
 
-<!-- SELL -->
+<!-- SELL - ONLY PHOTO PART CHANGED HERE -->
 <div id="page-sell" class="hide"><div class="card"><h2 style="margin:0">Post an Ad — FREE</h2>
 <input id="title" placeholder="What are you selling? e.g. Goat, iPhone 11">
 <input id="price" type="number" placeholder="Price in UGX">
 <select id="category"><option>Vehicles</option><option>Property</option><option>Phones & Tablets</option><option>Electronics</option><option>Home & Furniture</option><option>Fashion</option><option>Health & Beauty</option><option>Beauty & Personal</option><option>Sports & Outdoors</option><option>Services</option><option>Repair & Construction</option><option>Commercial Equipment</option><option>Leisure & Activities</option><option>Babies & Kids</option><option>Food, Agriculture & Farming</option><option>Animals & Pets</option><option>Jobs</option><option>Seeking Work - CVs</option><option>Business & Industry</option><option>Other</option></select>
 <input id="location" placeholder="Location e.g. Mitooma, Kabira, Ruhinda">
 <input id="phone" placeholder="WhatsApp / Phone e.g. 0700...">
-<input id="image" placeholder="Image link (optional)">
+<div class="photobox">
+<b>📸 Add REAL Photos — Max 3</b><br><small>Take photo or choose from gallery. No links. No internet photos.</small><br><br>
+<input id="imageFiles" type="file" accept="image/*" multiple onchange="handlePhotos(this)">
+<div id="preview" class="preview"></div>
+<p id="photoCount" style="font-size:13px;color:#666;margin:6px 0 0">0 / 3 photos added</p>
+</div>
 <textarea id="desc" placeholder="Describe it..."></textarea>
 <button class="btn" onclick="postAd()">Post My Ad →</button><p id="msg"></p></div></div>
 
@@ -72,7 +80,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 
 <!-- PROFILE -->
 <div id="page-profile" class="hide"><div class="card"><h2 style="margin:0">👤 My Sanyu</h2><p>Sanyu Market — Buy & Sell in Whole Uganda<br>Mitooma • Kampala • Jinja • Gulu • Mbale • All Districts</p><p><b>Need help?</b> Post your ad and buyers will WhatsApp you directly.</p><a href="https://sanyumarket.onrender.com" style="color:#FF6B00;font-weight:700">sanyumarket.onrender.com</a>
-<!-- ONLY NEW IN PROFILE: ADMIN BUTTON -->
 <hr><b>🛡️ Admin - Ban Scammers</b><p style="font-size:13px">If someone scams, ban them. They can never post again.</p><input id="adminPass" type="password" placeholder="Admin Password"><button class="btn" onclick="unlockAdmin()">Unlock Admin</button><div id="adminArea" class="hide"><div id="reportList"></div><h4>Banned List</h4><div id="bannedList"></div></div>
 </div></div>
 
@@ -86,12 +93,35 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <script>
 const API='/api/ads';
 let allAds=[], curCat='', saved=JSON.parse(localStorage.getItem('sanyu_saved')||'[]');
+let newPhotos=[]; // NEW: holds up to 3 real photos
 const CATS=[['🚗','Vehicles'],['🏠','Property'],['📱','Phones & Tablets'],['💻','Electronics'],['🛋️','Home & Furniture'],['👗','Fashion'],['💄','Health & Beauty'],['💇','Beauty & Personal'],['⚽','Sports & Outdoors'],['🔧','Services'],['🏗️','Repair & Construction'],['🏭','Commercial Equipment'],['🎉','Leisure & Activities'],['👶','Babies & Kids'],['🌾','Food, Agriculture & Farming'],['🐐','Animals & Pets'],['💼','Jobs'],['📄','Seeking Work - CVs'],['🏢','Business & Industry'],['✨','Other']];
 document.getElementById('cats').innerHTML=CATS.map(c=>`<div class="cat" onclick="setCat('${c[1]}')"><span>${c[0]}</span>${c[1]}</div>`).join('');
 function setCat(c){curCat=(curCat===c?'':c);render();}
 function show(p,el){['home','sell','saved','profile'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hide',x!==p));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));el.classList.add('active');if(p==='saved')renderSaved();}
 
-// --- ONLY NEW FEATURES CODE - NOTHING OLD CHANGED BELOW THIS LINE ---
+// --- NEW: REAL PHOTOS, MAX 3 ---
+function handlePhotos(input){
+  let files=[...input.files];
+  if(newPhotos.length + files.length > 3){alert('⛔ Maximum 3 photos only! You already have '+newPhotos.length+'. Choose '+(3-newPhotos.length)+' more.');input.value='';return;}
+  files.forEach(f=>{
+    let reader=new FileReader();
+    reader.onload=e=>{newPhotos.push(e.target.result);updatePreview();};
+    reader.readAsDataURL(f);
+  });
+  input.value='';
+}
+function updatePreview(){
+  document.getElementById('photoCount').innerText=newPhotos.length+' / 3 photos added';
+  document.getElementById('preview').innerHTML=newPhotos.map((p,i)=>`<div style="position:relative"><img src="${p}"><button onclick="removePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:red;color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer">×</button></div>`).join('');
+}
+function removePhoto(i){newPhotos.splice(i,1);updatePreview();}
+function getAdImages(a){
+  if(a.images && Array.isArray(a.images)) return a.images.slice(0,3);
+  if(typeof a.images==='string' && a.images.startsWith('[')){try{return JSON.parse(a.images).slice(0,3)}catch(e){}}
+  if(a.image_url) return [a.image_url];
+  return [];
+}
+
 let comments=JSON.parse(localStorage.getItem('sanyu_comments')||'{}');
 let ratings=JSON.parse(localStorage.getItem('sanyu_ratings')||'{}');
 let reports=JSON.parse(localStorage.getItem('sanyu_reports')||'[]');
@@ -107,7 +137,6 @@ function unlockAdmin(){if(document.getElementById('adminPass').value!==ADMIN_PAS
 function renderAdmin(){document.getElementById('reportList').innerHTML=reports.length?reports.map((r,i)=>`<div class="commentbox"><b>${r.title} (${r.phone})</b><br>${r.reason}<br><small>${r.time}</small><br><button class="btn" onclick="banUser('${r.phone}',${i})">🚫 BAN THIS SELLER</button></div>`).join(''):'No reports. Good!';document.getElementById('bannedList').innerHTML=banned.length?banned.map(b=>`<div class="commentbox">⛔ ${b} <button class="smallbtn" onclick="unban('${b}')">Unban</button></div>`).join(''):'None';}
 function banUser(phone,i){if(!banned.includes(phone))banned.push(phone);if(i>=0)reports.splice(i,1);saveExtra();renderAdmin();render();alert('BANNED: '+phone+' can never post again.');}
 function unban(b){banned=banned.filter(x=>x!==b);saveExtra();renderAdmin();render();}
-// --- END NEW FEATURES ---
 
 function toggleSave(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];localStorage.setItem('sanyu_saved',JSON.stringify(saved));render();}
 function adCard(a){
@@ -116,7 +145,9 @@ const isBanned=banned.includes(String(a.phone));
 const r=avgRating(String(a.phone));
 const trust=r.count===0?'🆕 New Seller':r.avg>=4?'✅ Trusted Seller':r.avg<=2?'⚠️ Low Rated - Be Careful':'⭐ Average Seller';
 const list=(comments[a.id]||[]).map(cm=>`<div class="commentbox"><b>${cm.name}:</b> ${cm.txt}</div>`).join('');
-return `<div class="ad"><div class="heart" onclick="toggleSave(${a.id})">${isS?'❤️':'🤍'}</div>${a.image_url?`<img src="${a.image_url}">`:''}<div><div class="price">UGX ${Number(a.price).toLocaleString()}</div><b>${a.title}</b><br><small>${a.category||''} • ${a.location||''}</small><br><span class="badge">✅ Verified on Sanyu</span> <span class="badge">🏪 ${sellerCount(a.phone)} Products in Store</span><br><small>👤 Seller: ${a.phone||''} • ${trust}<br>⭐ ${r.avg?r.avg.toFixed(1):'No rating'} (${r.count} ratings)</small><p>${a.description||''}</p>
+const imgs=getAdImages(a);
+const mainImg=imgs.length?imgs[0]:'';
+return `<div class="ad"><div class="heart" onclick="toggleSave(${a.id})">${isS?'❤️':'🤍'}</div>${mainImg?`<img id="main_${a.id}" src="${mainImg}">`:''}${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<img src="${im}" class="${i===0?'on':''}" onclick="document.getElementById('main_${a.id}').src='${im}'">`).join('')}</div>`:''}<div><div class="price">UGX ${Number(a.price).toLocaleString()}</div><b>${a.title}</b><br><small>${a.category||''} • ${a.location||''} • 📸 ${imgs.length}/3 photos</small><br><span class="badge">✅ Verified on Sanyu</span> <span class="badge">🏪 ${sellerCount(a.phone)} Products in Store</span><br><small>👤 Seller: ${a.phone||''} • ${trust}<br>⭐ ${r.avg?r.avg.toFixed(1):'No rating'} (${r.count} ratings)</small><p>${a.description||''}</p>
 ${isBanned?`<div class="bannedbox">⛔ BANNED SELLER - Do Not Send Money</div>`:`<a href="https://wa.me/256${String(a.phone||'').replace(/^0/,'')}" target="_blank" style="color:#25D366;font-weight:700">Chat on WhatsApp →</a>`}
 <div style="margin-top:8px"><small><b>Rate seller:</b></small> <span style="cursor:pointer;font-size:18px" onclick="rateSeller('${a.phone}')">⭐⭐⭐⭐⭐</span></div>
 <div style="display:flex;gap:6px;margin-top:6px"><button class="smallbtn" onclick="reportSeller('${a.phone}','${(a.title||'').replace(/'/g,'')}')">⚠️ Report Scammer</button><button class="smallbtn" onclick="document.getElementById('cm_${a.id}').classList.toggle('hide')">💬 Comments (${(comments[a.id]||[]).length})</button></div>
@@ -132,6 +163,8 @@ document.getElementById('list').innerHTML=f.length?f.map(adCard).join(''):`<p st
 function renderSaved(){let f=allAds.filter(a=>saved.includes(a.id));document.getElementById('savedList').innerHTML=f.length?f.map(adCard).join(''):'<p style="padding:0 14px">No saved ads yet.</p>'}
 async function postAd(){
 if(banned.includes(String(phone.value.trim()))){document.getElementById('msg').innerHTML='<b style=color:red>⛔ You are BANNED. Contact Admin.</b>';return;}
-const body={title:title.value,price:price.value,category:category.value,location:location.value,phone:phone.value,image_url:image.value,description:desc.value};if(!body.title||!body.price){alert('Add title and price');return}document.getElementById('msg').innerText='Posting...';await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});document.getElementById('msg').innerText='✅ Posted! Everyone can see it now.';load();show('home',document.querySelector('.nav button'));}
+if(newPhotos.length===0){alert('⛔ Please add at least 1 REAL photo from your phone. No posting without photo!');return;}
+if(newPhotos.length>3){alert('⛔ Maximum 3 photos only!');return;}
+const body={title:title.value,price:price.value,category:category.value,location:location.value,phone:phone.value,image_url:newPhotos[0],images:newPhotos,description:desc.value};if(!body.title||!body.price){alert('Add title and price');return}document.getElementById('msg').innerText='Posting...';await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});document.getElementById('msg').innerText='✅ Posted! Everyone can see it now.';newPhotos=[];updatePreview();load();show('home',document.querySelector('.nav button'));}
 load();
 </script></body></html>
