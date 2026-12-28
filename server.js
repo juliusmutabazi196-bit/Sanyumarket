@@ -42,5 +42,4 @@ app.post('/api/ads', async (req, res) => {
 
 app.get('/', (req,res)=> res.sendFile(path.join(__dirname, 'index.html')));
 
-const PORT = process.env.PORT || 10000;
-app.listen(PORT, ()=> console.log('Sanyu running on ' + PORT));
+module.exports = app;
