@@ -48,7 +48,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <div id="page-profile" class="hide"><div class="card"><h2>👤 My Sanyu</h2><p>Sanyu Market — Buy & Sell in Whole Uganda</p><hr><b>🛡️ Admin - Ban Scammers</b><input id="adminPass" type="password" placeholder="Admin Password"><button class="btn" onclick="unlockAdmin()">Unlock Admin</button><div id="adminArea" class="hide"><div id="reportList"></div><h4>Banned List</h4><div id="bannedList"></div></div></div></div>
 <nav class="nav"><button onclick="show('home',this)" class="active"><b>🏠</b>Home</button><button onclick="show('saved',this)"><b>❤️</b>Saved</button><button onclick="show('sell',this)" style="color:#FF6B00"><b>➕</b>Sell</button><button onclick="show('profile',this)"><b>👤</b>Profile</button></nav>
 <script>
-const SUPABASE_URL='https://behzuceaagbkva...supabase.co';
+const SUPABASE_URL='https://behzuceaagbkvauttjji.supabase.co';
 const SUPABASE_KEY='sb_publishable_ZWcQ5LC11aXB5fnzkv4_Yw_F91F-jx_';
 const API=SUPABASE_URL+'/rest/v1/ads?select=*&order=created_at.desc';
 const HEADERS={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
