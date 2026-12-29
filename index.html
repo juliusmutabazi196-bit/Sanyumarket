@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sanyu Market - Buy & Sell in Whole Uganda</title><link rel="manifest" href="manifest.json">
+<title>Sanyu Market - Buy & Sell in Whole Uganda</title>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui;margin:0;background:#f5f5f5;color:#222;padding-bottom:80px}
 header{background:#FF6B00;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:10}
@@ -9,10 +9,9 @@ header{background:#FF6B00;color:#fff;padding:12px 14px;position:sticky;top:0;z-i
 .search input{border:0;outline:0;width:100%;font-size:15px}
 .loc{background:#fff;color:#333;border-radius:20px;padding:8px 10px;font-size:13px;border:0;margin-top:8px;width:100%}
 .mito{background:#1A7F37;color:#fff;margin:10px 14px 0;padding:12px;border-radius:14px;text-align:center}
-.mito b{font-size:18px}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px}
 .cat{background:#fff;border-radius:14px;padding:12px 4px;text-align:center;font-size:12px;cursor:pointer;box-shadow:0 1px 4px #0001}
-.cat span{font-size:24px;display:block}
+.cat span{font-size:24px;display:block}.cat.on{outline:2px solid #FF6B00}
 .card{background:#fff;margin:0 14px 14px;border-radius:14px;padding:14px;box-shadow:0 1px 4px #0001}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
 .btn{background:#FF6B00;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;width:100%;font-size:16px}
@@ -24,147 +23,66 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 .badge{background:#e6f4ea;color:#1A7F37;font-size:11px;padding:3px 6px;border-radius:6px;font-weight:700}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:20}
 .nav button{flex:1;border:0;background:#fff;padding:10px 0;font-size:12px}
-.nav b{font-size:20px;display:block}.active{color:#FF6B00}
-.hide{display:none}
+.nav b{font-size:20px;display:block}.active{color:#FF6B00}.hide{display:none}
 .statsbar{display:flex;gap:8px;padding:10px 14px 0}.statbox{flex:1;background:#fff;border-radius:12px;padding:8px;text-align:center;box-shadow:0 1px 4px #0001}.statbox b{color:#FF6B00;font-size:16px;display:block}.statbox span{font-size:11px}
 .commentbox{background:#f8fafc;border-radius:10px;padding:8px;margin-top:6px;font-size:13px}
 .smallbtn{background:#fff;color:#FF6B00;border:1px solid #FF6B00;padding:8px;border-radius:8px;font-weight:700;cursor:pointer;flex:1}
 .bannedbox{background:#fee2e2;color:#991b1b;padding:8px;border-radius:8px;font-size:12px;margin-top:6px;font-weight:700}
-/* ONLY NEW FOR PHOTOS */
 .photobox{border:2px dashed #FF6B00;border-radius:12px;padding:12px;text-align:center;background:#fff7ed}
-.photobox input{border:0;margin:0}
 .preview{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.preview img{width:80px;height:80px;object-fit:cover;border-radius:10px;border:2px solid #FF6B00}
 .thumbs{display:flex;gap:4px;margin-top:6px}.thumbs img{width:32px;height:32px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid #ddd}.thumbs img.on{border-color:#FF6B00}
 </style></head><body>
-
-<header><div class="top"><div class="logo">🧡 Sanyu</div>
-<div class="search">🔍 <input id="q" placeholder="I am looking for..." oninput="render()"></div></div>
-<select class="loc" id="locFilter" onchange="render()"><option value="">📍 All Uganda</option><option>Mitooma</option><option>Kampala</option><option>Jinja</option><option>Gulu</option><option>Mbale</option><option>Masaka</option><option>Mbarara</option><option>Bushenyi</option></select>
-</header>
-
+<header><div class="top"><div class="logo">🧡 Sanyu</div><div class="search">🔍 <input id="q" placeholder="I am looking for..." oninput="render()"></div></div>
+<select class="loc" id="locFilter" onchange="render()"><option value="">📍 All Uganda</option><option>Mitooma</option><option>Kampala</option><option>Jinja</option><option>Gulu</option><option>Mbale</option><option>Masaka</option><option>Mbarara</option><option>Bushenyi</option></select></header>
 <div class="mito">📍 <b>Now in Mitooma!</b><br><small>Buy & Sell in the Whole Uganda • Free to Post</small></div>
-
-<div class="statsbar">
-<div class="statbox"><b id="totalProducts">0</b><span>Products in Store</span></div>
-<div class="statbox"><b id="totalSellers">0</b><span>Sellers</span></div>
-<div class="statbox"><b id="totalComments">0</b><span>Comments</span></div>
-<div class="statbox"><b id="bannedCount">0</b><span>Banned</span></div>
-</div>
-
-<!-- HOME -->
-<div id="page-home">
-<div class="cats" id="cats"></div>
-<div class="card"><b>🔥 Trending in Uganda</b><br><small>Fresh ads near you</small></div>
-<div id="list" class="grid"><p style="padding:0 14px">Loading ads...</p></div>
-<div class="card"><b>How to Sell on Sanyu</b><br>1. Tap Sell below → 2. Add photo & price → 3. Buyers WhatsApp you. It's FREE.<br><br><b>How to Buy</b><br>Search → Tap ad → Chat on WhatsApp. Meet in a public place.</div>
-</div>
-
-<!-- SELL - ONLY PHOTO PART CHANGED HERE -->
-<div id="page-sell" class="hide"><div class="card"><h2 style="margin:0">Post an Ad — FREE</h2>
+<div class="statsbar"><div class="statbox"><b id="totalProducts">0</b><span>Products in Store</span></div><div class="statbox"><b id="totalSellers">0</b><span>Sellers</span></div><div class="statbox"><b id="totalComments">0</b><span>Comments</span></div><div class="statbox"><b id="bannedCount">0</b><span>Banned</span></div></div>
+<div id="page-home"><div class="cats" id="cats"></div><div class="card"><b>🔥 Trending in Uganda</b><br><small>Fresh ads near you</small></div><div id="list" class="grid"><p>Loading ads...</p></div></div>
+<div id="page-sell" class="hide"><div class="card"><h2>Post an Ad — FREE</h2>
 <input id="title" placeholder="What are you selling? e.g. Goat, iPhone 11">
 <input id="price" type="number" placeholder="Price in UGX">
 <select id="category"><option>Vehicles</option><option>Property</option><option>Phones & Tablets</option><option>Electronics</option><option>Home & Furniture</option><option>Fashion</option><option>Health & Beauty</option><option>Beauty & Personal</option><option>Sports & Outdoors</option><option>Services</option><option>Repair & Construction</option><option>Commercial Equipment</option><option>Leisure & Activities</option><option>Babies & Kids</option><option>Food, Agriculture & Farming</option><option>Animals & Pets</option><option>Jobs</option><option>Seeking Work - CVs</option><option>Business & Industry</option><option>Other</option></select>
-<input id="location" placeholder="Location e.g. Mitooma, Kabira, Ruhinda">
-<input id="phone" placeholder="WhatsApp / Phone e.g. 0700...">
-<div class="photobox">
-<b>📸 Add REAL Photos — Max 3</b><br><small>Take photo or choose from gallery. No links. No internet photos.</small><br><br>
-<input id="imageFiles" type="file" accept="image/*" multiple onchange="handlePhotos(this)">
-<div id="preview" class="preview"></div>
-<p id="photoCount" style="font-size:13px;color:#666;margin:6px 0 0">0 / 3 photos added</p>
-</div>
-<textarea id="desc" placeholder="Describe it..."></textarea>
-<button class="btn" onclick="postAd()">Post My Ad →</button><p id="msg"></p></div></div>
-
-<!-- SAVED -->
-<div id="page-saved" class="hide"><div class="card"><h2 style="margin:0">❤️ Saved Ads</h2><p>Tap ❤️ on any ad to save it here.</p></div><div id="savedList" class="grid"></div></div>
-
-<!-- PROFILE -->
-<div id="page-profile" class="hide"><div class="card"><h2 style="margin:0">👤 My Sanyu</h2><p>Sanyu Market — Buy & Sell in Whole Uganda<br>Mitooma • Kampala • Jinja • Gulu • Mbale • All Districts</p><p><b>Need help?</b> Post your ad and buyers will WhatsApp you directly.</p><a href="https://sanyumarket.onrender.com" style="color:#FF6B00;font-weight:700">sanyumarket.onrender.com</a>
-<hr><b>🛡️ Admin - Ban Scammers</b><p style="font-size:13px">If someone scams, ban them. They can never post again.</p><input id="adminPass" type="password" placeholder="Admin Password"><button class="btn" onclick="unlockAdmin()">Unlock Admin</button><div id="adminArea" class="hide"><div id="reportList"></div><h4>Banned List</h4><div id="bannedList"></div></div>
-</div></div>
-
-<nav class="nav">
-<button onclick="show('home',this)" class="active"><b>🏠</b>Home</button>
-<button onclick="show('saved',this)"><b>❤️</b>Saved</button>
-<button onclick="show('sell',this)" style="color:#FF6B00"><b>➕</b>Sell</button>
-<button onclick="show('profile',this)"><b>👤</b>Profile</button>
-</nav>
-
+<input id="location" placeholder="Location e.g. Mitooma, Kabira"><input id="phone" placeholder="WhatsApp / Phone e.g. 0700...">
+<div class="photobox"><b>📸 Add REAL Photos — Max 3</b><br><input id="imageFiles" type="file" accept="image/*" multiple onchange="handlePhotos(this)"><div id="preview" class="preview"></div><p id="photoCount">0 / 3 photos added</p></div>
+<textarea id="desc" placeholder="Describe it..."></textarea><button class="btn" onclick="postAd()">Post My Ad →</button><p id="msg"></p></div></div>
+<div id="page-saved" class="hide"><div class="card"><h2>❤️ Saved Ads</h2></div><div id="savedList" class="grid"></div></div>
+<div id="page-profile" class="hide"><div class="card"><h2>👤 My Sanyu</h2><p>Sanyu Market — Buy & Sell in Whole Uganda</p><hr><b>🛡️ Admin - Ban Scammers</b><input id="adminPass" type="password" placeholder="Admin Password"><button class="btn" onclick="unlockAdmin()">Unlock Admin</button><div id="adminArea" class="hide"><div id="reportList"></div><h4>Banned List</h4><div id="bannedList"></div></div></div></div>
+<nav class="nav"><button onclick="show('home',this)" class="active"><b>🏠</b>Home</button><button onclick="show('saved',this)"><b>❤️</b>Saved</button><button onclick="show('sell',this)" style="color:#FF6B00"><b>➕</b>Sell</button><button onclick="show('profile',this)"><b>👤</b>Profile</button></nav>
 <script>
-const API='/api/ads';
-let allAds=[], curCat='', saved=JSON.parse(localStorage.getItem('sanyu_saved')||'[]');
-let newPhotos=[]; // NEW: holds up to 3 real photos
+const SUPABASE_URL='https://behzuceaagbkva...supabase.co';
+const SUPABASE_KEY='sb_publishable_ZWcQ5LC11aXB5fnzkv4_Yw_F91F-jx_';
+const API=SUPABASE_URL+'/rest/v1/ads?select=*&order=created_at.desc';
+const HEADERS={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+let allAds=[],curCat='',saved=JSON.parse(localStorage.getItem('sanyu_saved')||'[]');
+let newPhotos=[];
 const CATS=[['🚗','Vehicles'],['🏠','Property'],['📱','Phones & Tablets'],['💻','Electronics'],['🛋️','Home & Furniture'],['👗','Fashion'],['💄','Health & Beauty'],['💇','Beauty & Personal'],['⚽','Sports & Outdoors'],['🔧','Services'],['🏗️','Repair & Construction'],['🏭','Commercial Equipment'],['🎉','Leisure & Activities'],['👶','Babies & Kids'],['🌾','Food, Agriculture & Farming'],['🐐','Animals & Pets'],['💼','Jobs'],['📄','Seeking Work - CVs'],['🏢','Business & Industry'],['✨','Other']];
-document.getElementById('cats').innerHTML=CATS.map(c=>`<div class="cat" onclick="setCat('${c[1]}')"><span>${c[0]}</span>${c[1]}</div>`).join('');
+document.getElementById('cats').innerHTML=CATS.map(c=>`<div class="cat ${curCat===c[1]?'on':''}" onclick="setCat('${c[1]}')"><span>${c[0]}</span>${c[1]}</div>`).join('');
 function setCat(c){curCat=(curCat===c?'':c);render();}
 function show(p,el){['home','sell','saved','profile'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hide',x!==p));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));el.classList.add('active');if(p==='saved')renderSaved();}
-
-// --- NEW: REAL PHOTOS, MAX 3 ---
-function handlePhotos(input){
-  let files=[...input.files];
-  if(newPhotos.length + files.length > 3){alert('⛔ Maximum 3 photos only! You already have '+newPhotos.length+'. Choose '+(3-newPhotos.length)+' more.');input.value='';return;}
-  files.forEach(f=>{
-    let reader=new FileReader();
-    reader.onload=e=>{newPhotos.push(e.target.result);updatePreview();};
-    reader.readAsDataURL(f);
-  });
-  input.value='';
-}
-function updatePreview(){
-  document.getElementById('photoCount').innerText=newPhotos.length+' / 3 photos added';
-  document.getElementById('preview').innerHTML=newPhotos.map((p,i)=>`<div style="position:relative"><img src="${p}"><button onclick="removePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:red;color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer">×</button></div>`).join('');
-}
+function handlePhotos(input){let files=[...input.files];if(newPhotos.length+files.length>3){alert('Max 3 photos!');input.value='';return;}files.forEach(f=>{let r=new FileReader();r.onload=e=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let max=800,w=img.width,h=img.height;if(w>max){h=h*max/w;w=max;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);newPhotos.push(c.toDataURL('image/jpeg',0.7));updatePreview();};img.src=e.target.result;};r.readAsDataURL(f);});input.value='';}
+function updatePreview(){document.getElementById('photoCount').innerText=newPhotos.length+' / 3 photos added';document.getElementById('preview').innerHTML=newPhotos.map((p,i)=>`<div style="position:relative"><img src="${p}"><button onclick="removePhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:red;color:#fff;border:0;border-radius:50%;width:22px;height:22px">×</button></div>`).join('');}
 function removePhoto(i){newPhotos.splice(i,1);updatePreview();}
-function getAdImages(a){
-  if(a.images && Array.isArray(a.images)) return a.images.slice(0,3);
-  if(typeof a.images==='string' && a.images.startsWith('[')){try{return JSON.parse(a.images).slice(0,3)}catch(e){}}
-  if(a.image_url) return [a.image_url];
-  return [];
-}
-
-let comments=JSON.parse(localStorage.getItem('sanyu_comments')||'{}');
-let ratings=JSON.parse(localStorage.getItem('sanyu_ratings')||'{}');
-let reports=JSON.parse(localStorage.getItem('sanyu_reports')||'[]');
-let banned=JSON.parse(localStorage.getItem('sanyu_banned')||'[]');
-const ADMIN_PASS='sanyu123';
+function getAdImages(a){if(a.images&&Array.isArray(a.images))return a.images.slice(0,3);if(typeof a.images==='string'&&a.images.startsWith('[')){try{return JSON.parse(a.images).slice(0,3)}catch(e){}}if(a.image_url)return[a.image_url];return[];}
+let comments=JSON.parse(localStorage.getItem('sanyu_comments')||'{}');let ratings=JSON.parse(localStorage.getItem('sanyu_ratings')||'{}');let reports=JSON.parse(localStorage.getItem('sanyu_reports')||'[]');let banned=JSON.parse(localStorage.getItem('sanyu_banned')||'[]');const ADMIN_PASS='sanyu123';
 function saveExtra(){localStorage.setItem('sanyu_comments',JSON.stringify(comments));localStorage.setItem('sanyu_ratings',JSON.stringify(ratings));localStorage.setItem('sanyu_reports',JSON.stringify(reports));localStorage.setItem('sanyu_banned',JSON.stringify(banned));}
-function avgRating(phone){let r=ratings[phone]||[];if(!r.length)return{avg:0,count:0};return{avg:r.reduce((a,b)=>a+b,0)/r.length,count:r.length}}
-function sellerCount(phone){return allAds.filter(a=>String(a.phone)===String(phone)).length}
+function avgRating(p){let r=ratings[p]||[];if(!r.length)return{avg:0,count:0};return{avg:r.reduce((a,b)=>a+b,0)/r.length,count:r.length}}
 function addComment(id){let inp=document.getElementById('c_'+id);let txt=inp.value.trim();if(!txt)return;let name=prompt('Your name?')||'Buyer';if(!comments[id])comments[id]=[];comments[id].push({name,txt});saveExtra();render();}
-function rateSeller(phone){let s=prompt('Rate this seller 1 to 5 stars?');if(!s)return;if(!ratings[phone])ratings[phone]=[];ratings[phone].push(Number(s));saveExtra();alert('Thanks! You rated '+s+' stars.');render();}
-function reportSeller(phone,title){let reason=prompt('Why report this seller? e.g. Scammer, took money, fake product');if(!reason)return;reports.push({phone,title,reason,time:new Date().toLocaleString()});saveExtra();alert('✅ Reported. Admin will check and ban if true.');render();}
+function rateSeller(ph){let s=prompt('Rate 1 to 5?');if(!s)return;if(!ratings[ph])ratings[ph]=[];ratings[ph].push(Number(s));saveExtra();alert('Thanks!');render();}
+function reportSeller(ph,t){let reason=prompt('Why report?');if(!reason)return;reports.push({phone:ph,title:t,reason,time:new Date().toLocaleString()});saveExtra();alert('✅ Reported.');render();}
 function unlockAdmin(){if(document.getElementById('adminPass').value!==ADMIN_PASS){alert('Wrong password');return;}document.getElementById('adminArea').classList.remove('hide');renderAdmin();}
-function renderAdmin(){document.getElementById('reportList').innerHTML=reports.length?reports.map((r,i)=>`<div class="commentbox"><b>${r.title} (${r.phone})</b><br>${r.reason}<br><small>${r.time}</small><br><button class="btn" onclick="banUser('${r.phone}',${i})">🚫 BAN THIS SELLER</button></div>`).join(''):'No reports. Good!';document.getElementById('bannedList').innerHTML=banned.length?banned.map(b=>`<div class="commentbox">⛔ ${b} <button class="smallbtn" onclick="unban('${b}')">Unban</button></div>`).join(''):'None';}
-function banUser(phone,i){if(!banned.includes(phone))banned.push(phone);if(i>=0)reports.splice(i,1);saveExtra();renderAdmin();render();alert('BANNED: '+phone+' can never post again.');}
+function renderAdmin(){document.getElementById('reportList').innerHTML=reports.length?reports.map((r,i)=>`<div class="commentbox"><b>${r.title} (${r.phone})</b><br>${r.reason}<br><button class="btn" onclick="banUser('${r.phone}',${i})">🚫 BAN</button></div>`).join(''):'No reports.';document.getElementById('bannedList').innerHTML=banned.length?banned.map(b=>`<div class="commentbox">⛔ ${b} <button class="smallbtn" onclick="unban('${b}')">Unban</button></div>`).join(''):'None';}
+function banUser(ph,i){if(!banned.includes(ph))banned.push(ph);if(i>=0)reports.splice(i,1);saveExtra();renderAdmin();render();alert('BANNED: '+ph);}
 function unban(b){banned=banned.filter(x=>x!==b);saveExtra();renderAdmin();render();}
-
 function toggleSave(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];localStorage.setItem('sanyu_saved',JSON.stringify(saved));render();}
-function adCard(a){
-const isS=saved.includes(a.id);
-const isBanned=banned.includes(String(a.phone));
-const r=avgRating(String(a.phone));
-const trust=r.count===0?'🆕 New Seller':r.avg>=4?'✅ Trusted Seller':r.avg<=2?'⚠️ Low Rated - Be Careful':'⭐ Average Seller';
-const list=(comments[a.id]||[]).map(cm=>`<div class="commentbox"><b>${cm.name}:</b> ${cm.txt}</div>`).join('');
-const imgs=getAdImages(a);
-const mainImg=imgs.length?imgs[0]:'';
-return `<div class="ad"><div class="heart" onclick="toggleSave(${a.id})">${isS?'❤️':'🤍'}</div>${mainImg?`<img id="main_${a.id}" src="${mainImg}">`:''}${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<img src="${im}" class="${i===0?'on':''}" onclick="document.getElementById('main_${a.id}').src='${im}'">`).join('')}</div>`:''}<div><div class="price">UGX ${Number(a.price).toLocaleString()}</div><b>${a.title}</b><br><small>${a.category||''} • ${a.location||''} • 📸 ${imgs.length}/3 photos</small><br><span class="badge">✅ Verified on Sanyu</span> <span class="badge">🏪 ${sellerCount(a.phone)} Products in Store</span><br><small>👤 Seller: ${a.phone||''} • ${trust}<br>⭐ ${r.avg?r.avg.toFixed(1):'No rating'} (${r.count} ratings)</small><p>${a.description||''}</p>
-${isBanned?`<div class="bannedbox">⛔ BANNED SELLER - Do Not Send Money</div>`:`<a href="https://wa.me/256${String(a.phone||'').replace(/^0/,'')}" target="_blank" style="color:#25D366;font-weight:700">Chat on WhatsApp →</a>`}
-<div style="margin-top:8px"><small><b>Rate seller:</b></small> <span style="cursor:pointer;font-size:18px" onclick="rateSeller('${a.phone}')">⭐⭐⭐⭐⭐</span></div>
-<div style="display:flex;gap:6px;margin-top:6px"><button class="smallbtn" onclick="reportSeller('${a.phone}','${(a.title||'').replace(/'/g,'')}')">⚠️ Report Scammer</button><button class="smallbtn" onclick="document.getElementById('cm_${a.id}').classList.toggle('hide')">💬 Comments (${(comments[a.id]||[]).length})</button></div>
-<div id="cm_${a.id}" class="hide"><div>${list||'<small>No comments yet. Be first!</small>'}</div><input id="c_${a.id}" placeholder="Write comment... e.g. Genuine seller? / Is it still available?"><button class="btn" onclick="addComment(${a.id})" style="margin-top:6px">Post Comment</button><small>Tip: Warn others if seller asks money before delivery!</small></div>
-</div></div>`}
-async function load(){try{const r=await fetch(API);allAds=await r.json();render();}catch(e){document.getElementById('list').innerHTML='Could not load. Refresh.'}}
-function render(){const q=document.getElementById('q').value.toLowerCase();const loc=document.getElementById('locFilter').value.toLowerCase();let f=allAds.filter(a=>{return (!q||(a.title+' '+a.description).toLowerCase().includes(q))&&(!curCat||a.category===curCat)&&(!loc||(a.location||'').toLowerCase().includes(loc))});
-document.getElementById('totalProducts').innerText=allAds.length;
-document.getElementById('totalSellers').innerText=new Set(allAds.map(a=>String(a.phone))).size;
-document.getElementById('totalComments').innerText=Object.values(comments).flat().length;
-document.getElementById('bannedCount').innerText=banned.length;
-document.getElementById('list').innerHTML=f.length?f.map(adCard).join(''):`<p style="padding:0 14px">No ads ${curCat||loc||q?'for this filter':'yet'}. Be first to post!</p>`}
-function renderSaved(){let f=allAds.filter(a=>saved.includes(a.id));document.getElementById('savedList').innerHTML=f.length?f.map(adCard).join(''):'<p style="padding:0 14px">No saved ads yet.</p>'}
+function adCard(a){const isS=saved.includes(a.id);const isBanned=banned.includes(String(a.phone));const r=avgRating(String(a.phone));const trust=r.count===0?'🆕 New Seller':r.avg>=4?'✅ Trusted Seller':r.avg<=2?'⚠️ Low Rated':'⭐ Average Seller';const list=(comments[a.id]||[]).map(cm=>`<div class="commentbox"><b>${cm.name}:</b> ${cm.txt}</div>`).join('');const imgs=getAdImages(a);const mainImg=imgs.length?imgs[0]:'';return `<div class="ad"><div class="heart" onclick="toggleSave(${a.id})">${isS?'❤️':'🤍'}</div>${mainImg?`<img id="main_${a.id}" src="${mainImg}">`:''}${imgs.length>1?`<div class="thumbs">${imgs.map((im,i)=>`<img src="${im}" class="${i===0?'on':''}" onclick="document.getElementById('main_${a.id}').src='${im}'">`).join('')}</div>`:''}<div><div class="price">UGX ${Number(a.price).toLocaleString()}</div><b>${a.title}</b><br><small>${a.category||''} • ${a.location||''} • 📸 ${imgs.length}/3</small><br><span class="badge">✅ Verified</span><br><small>👤 ${a.phone||''} • ${trust} • ⭐ ${r.avg?r.avg.toFixed(1):'No rating'} (${r.count})</small><p>${a.description||''}</p>${isBanned?`<div class="bannedbox">⛔ BANNED - Do Not Send Money</div>`:`<a href="https://wa.me/256${String(a.phone||'').replace(/^0/,'')}" target="_blank" style="color:#25D366;font-weight:700">Chat on WhatsApp →</a>`}<div style="margin-top:8px"><small><b>Rate:</b></small> <span style="cursor:pointer;font-size:18px" onclick="rateSeller('${a.phone}')">⭐⭐⭐⭐⭐</span></div><div style="display:flex;gap:6px;margin-top:6px"><button class="smallbtn" onclick="reportSeller('${a.phone}','${(a.title||'').replace(/'/g,'')}')">⚠️ Report</button><button class="smallbtn" onclick="document.getElementById('cm_${a.id}').classList.toggle('hide')">💬 Comments (${(comments[a.id]||[]).length})</button></div><div id="cm_${a.id}" class="hide"><div>${list||'<small>No comments yet.</small>'}</div><input id="c_${a.id}" placeholder="Write comment..."><button class="btn" onclick="addComment(${a.id})">Post Comment</button></div></div></div>`}
+async function load(){try{const r=await fetch(API,{headers:HEADERS});if(!r.ok)throw new Error(r.status);allAds=await r.json();render();}catch(e){document.getElementById('list').innerHTML='Could not load. Check Supabase keys. Error: '+e.message;}}
+function render(){const q=document.getElementById('q').value.toLowerCase();const loc=document.getElementById('locFilter').value.toLowerCase();let f=allAds.filter(a=>{return (!q||(a.title+' '+(a.description||'')).toLowerCase().includes(q))&&(!curCat||a.category===curCat)&&(!loc||(a.location||'').toLowerCase().includes(loc))});document.getElementById('totalProducts').innerText=allAds.length;document.getElementById('totalSellers').innerText=new Set(allAds.map(a=>String(a.phone))).size;document.getElementById('totalComments').innerText=Object.values(comments).flat().length;document.getElementById('bannedCount').innerText=banned.length;document.getElementById('list').innerHTML=f.length?f.map(adCard).join(''):`<p>No ads ${curCat||loc||q?'for this filter':'yet'}. Be first to post!</p>`}
+function renderSaved(){let f=allAds.filter(a=>saved.includes(a.id));document.getElementById('savedList').innerHTML=f.length?f.map(adCard).join(''):'<p>No saved ads yet.</p>'}
 async function postAd(){
-if(banned.includes(String(phone.value.trim()))){document.getElementById('msg').innerHTML='<b style=color:red>⛔ You are BANNED. Contact Admin.</b>';return;}
-if(newPhotos.length===0){alert('⛔ Please add at least 1 REAL photo from your phone. No posting without photo!');return;}
-if(newPhotos.length>3){alert('⛔ Maximum 3 photos only!');return;}
-const body={title:title.value,price:price.value,category:category.value,location:location.value,phone:phone.value,image_url:newPhotos[0],images:newPhotos,description:desc.value};if(!body.title||!body.price){alert('Add title and price');return}document.getElementById('msg').innerText='Posting...';await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});document.getElementById('msg').innerText='✅ Posted! Everyone can see it now.';newPhotos=[];updatePreview();load();show('home',document.querySelector('.nav button'));}
+if(banned.includes(String(document.getElementById('phone').value.trim()))){document.getElementById('msg').innerHTML='<b style=color:red>⛔ BANNED</b>';return;}
+if(newPhotos.length===0){if(!confirm('No photo. Post without photo?'))return;}
+const body={title:document.getElementById('title').value,price:document.getElementById('price').value,category:document.getElementById('category').value,location:document.getElementById('location').value,phone:document.getElementById('phone').value,image_url:newPhotos[0]||'',images:newPhotos,description:document.getElementById('desc').value};
+if(!body.title||!body.price){alert('Add title and price');return}
+document.getElementById('msg').innerText='Posting... Please wait...';
+try{const res=await fetch(SUPABASE_URL+'/rest/v1/ads',{method:'POST',headers:HEADERS,body:JSON.stringify(body)});if(!res.ok){let err=await res.text();document.getElementById('msg').innerHTML='❌ FAILED: '+res.status+' '+err;return;}document.getElementById('msg').innerText='✅ Posted! Everyone can see it now.';newPhotos=[];updatePreview();load();show('home',document.querySelector('.nav button'));}catch(e){document.getElementById('msg').innerHTML='❌ FAILED - Check internet / Supabase. '+e.message;}}
 load();
 </script></body></html>
