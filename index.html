@@ -38,7 +38,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:20}
 .nav button{flex:1;border:0;background:#fff;padding:10px 0;font-size:12px}
 .nav b{font-size:20px;display:block}.active{color:#FF6B00}.hide{display:none}
-.statsbar{display:none}
+.statsbar{display:none!important}
+.statbox{flex:1;background:#fff;border-radius:12px;padding:8px;text-align:center;box-shadow:0 1px 4px #0001;cursor:pointer}.statbox b{color:#FF6B00;font-size:16px;display:block}.statbox span{font-size:11px}
 .commentbox{background:#f8fafc;border-radius:10px;padding:8px;margin-top:6px;font-size:13px}
 .smallbtn{background:#fff;color:#FF6B00;border:1px solid #FF6B00;padding:8px;border-radius:8px;font-weight:700;cursor:pointer;flex:1}
 .callbtn{background:#1A7F37;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;flex:1}
@@ -63,28 +64,50 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 #photoModal .navBtn{background:#FF6B00;color:#fff;border:0;padding:12px 18px;border-radius:30px;font-size:18px;font-weight:800}
 #photoModal .count{color:#fff;font-weight:700}
 .safeBox{background:#e6f4ea;border:1px solid #1A7F37;border-radius:12px;padding:12px;margin:10px 14px 0;text-align:center}
-.adminStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.adminStat{background:#f8fafc;border:1px solid #ddd;border-radius:12px;padding:12px;text-align:center}.adminStat b{font-size:22px;display:block;color:#FF6B00}.adminStat span{font-size:12px;color:#555}
+.adminStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.adminStat{background:#f8fafc;border:1px solid #ddd;border-radius:12px;padding:12px;text-align:center;cursor:pointer}.adminStat b{font-size:22px;display:block;color:#FF6B00}.adminStat span{font-size:12px;color:#555}
 .delBtn{background:#DC2626;color:#fff;border:0;padding:10px 12px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:6px;width:100%}
 .delBtnSmall{background:#DC2626;color:#fff;border:0;padding:6px 10px;border-radius:6px;font-weight:700;cursor:pointer;margin-top:6px}
 .adminModeBar{background:#111;color:#fff;padding:10px 14px;text-align:center;font-weight:800;position:sticky;top:0;z-index:99}
+#installModal{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+#installModal.open{display:flex}
+.installSheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;max-height:85vh;overflow:auto}
+.stepBox{display:flex;gap:12px;background:#f8fafc;border-radius:12px;padding:12px;margin:8px 0;align-items:flex-start}
+.stepNum{background:#FF6B00;color:#fff;width:32px;height:32px;border-radius:50%;text-align:center;line-height:32px;font-weight:900;flex-shrink:0}
 </style></head><body>
 <div id="adminBar" class="hide adminModeBar">🛡️ ADMIN MODE ON — You can DELETE any ad below <button onclick="exitAdmin()" style="background:#fff;color:#111;border:0;padding:6px 12px;border-radius:20px;font-weight:800;margin-left:8px">Exit Admin ✕</button></div>
 <div id="photoModal"><div class="topRow"><span id="modalTitle" style="font-weight:800">Product Photo</span><button class="closeBtn" onclick="closePhoto()">✕</button></div><img id="modalImg" src=""><div class="navRow"><button class="navBtn" onclick="prevPhoto()">◀</button><span class="count" id="modalCount">1 / 1</span><button class="navBtn" onclick="nextPhoto()">▶</button></div><p style="color:#ccc;font-size:13px;margin-top:10px">Tap ✕ or tap outside to close • No disturbance</p></div>
+<div id="installModal" onclick="if(event.target.id==='installModal')closeInstall()"><div class="installSheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📱 Install Sanyu App</h2><button onclick="closeInstall()" style="background:#eee;border:0;width:36px;height:36px;border-radius:50%;font-size:18px">✕</button></div>
+<p style="color:#555">Put Sanyu on your Home Screen like WhatsApp / Facebook. Open fast, no Play Store needed. Takes 10 seconds.</p>
+<button class="btn" onclick="tryAutoInstall()" style="background:#1A7F37">✅ INSTALL NOW - 1 Tap (Android)</button>
+<p style="text-align:center;color:#666;font-size:13px">If that button does nothing, follow your phone below:</p>
+<div style="background:#fff7ed;border-radius:12px;padding:12px"><b>🤖 For Android / Samsung / Tecno / Infinix / Itel</b>
+<div class="stepBox"><div class="stepNum">1</div><div><b>Tap the 3 dots ⋮</b><br><small>Top-right corner of Chrome / Browser</small></div></div>
+<div class="stepBox"><div class="stepNum">2</div><div><b>Tap "Add to Home screen"</b><br><small>Or "Install App"</small></div></div>
+<div class="stepBox"><div class="stepNum">3</div><div><b>Tap "Add" / "Install"</b><br><small>Done! Sanyu icon is now on your phone</small></div></div></div>
+<div style="background:#f0f9ff;border-radius:12px;padding:12px;margin-top:10px"><b>🍎 For iPhone</b>
+<div class="stepBox"><div class="stepNum">1</div><div><b>Tap Share button</b><br><small>Square with arrow up, at bottom of Safari</small></div></div>
+<div class="stepBox"><div class="stepNum">2</div><div><b>Scroll down, Tap "Add to Home Screen"</b></div></div>
+<div class="stepBox"><div class="stepNum">3</div><div><b>Tap "Add" on top-right</b><br><small>Done! Sanyu icon is on your iPhone</small></div></div></div>
+<button class="btn" style="margin-top:12px" onclick="closeInstall()">Got It - Back to Sanyu →</button>
+</div></div>
 <header><div class="top"><div class="logo">🧡 Sanyu</div><div class="search">🔍 <input id="q" placeholder="Search phone, car..." oninput="onSearch(this.value)" onkeyup="if(event.key==='Enter'){onSearch(this.value)}"> <button class="searchBtn" onclick="onSearch(document.getElementById('q').value)">Search</button></div></div>
 <select class="loc" id="locFilter" onchange="render()"><option value="">📍 All Uganda</option><option>Mitooma</option><option>Kampala</option><option>Jinja</option><option>Gulu</option><option>Mbale</option><option>Masaka</option><option>Mbarara</option><option>Bushenyi</option></select></header>
 <div class="mito" onclick="show('home',document.querySelectorAll('.nav button')[0])">📍 <b>Now in Mitooma!</b><br><small>Buy & Sell in the Whole Uganda • Free to Post • Pay After You See</small></div>
 <div class="safeBox">✅ <b>Your ads are saved safely</b><br><small>Updating Sanyu will NEVER delete them. Post once, it stays forever. You will never need to post again because of our changes.</small></div>
 <div class="card" id="installBox" style="text-align:center;margin:10px 14px">
-  <b>📱 Install Sanyu App</b><br>
-  <small>Sanyu Market — Buy & Sell in Whole Uganda. Install on your phone — opens fast like an app, no Play Store needed.</small><br><br>
-  <button class="btn" id="installBtn" onclick="installApp()">📥 Install Sanyu Now</button>
-  <p id="installNote" style="font-size:12px;color:#555">On iPhone: Tap Share → Add to Home Screen</p>
+  <b>📱 Install Sanyu App - Easy for Every Phone</b><br>
+  <small>Put Sanyu on your Home Screen like WhatsApp. 10 seconds, no Play Store.</small><br><br>
+  <button class="btn" onclick="installApp()" style="background:#1A7F37">📥 Install Sanyu Now - Easy Steps</button>
+  <p style="font-size:12px;color:#555">Android: 3 dots → Add to Home Screen &nbsp;|&nbsp; iPhone: Share → Add to Home Screen</p>
 </div>
 <div id="freeBanner" class="hide freeBanner">🎉 <b>FREE UNTIL 31 JAN!</b><br><span id="freeDaysLeft"></span><br><small>Everyone is PREMIUM FREE until 31 Jan 2027. Unlimited ads + TOP. Paying starts 1 Feb 2027 — 5k/month.</small></div>
 <div id="remindBanner" class="hide remindBanner">⏰ <b>Reminder: Your Premium Ends Soon!</b><br><span id="remindText"></span><br><button onclick="sendMyReminder()" style="background:#25D366;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:800;margin-top:6px">💬 Send Reminder to My WhatsApp</button><br><button onclick="show('premium',document.querySelectorAll('.nav button')[3])" style="background:#FF6B00;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:800;margin-top:6px">Pay 5k Now to Renew ⭐</button></div>
 <div id="payBanner" class="hide payBanner">⏰ <b>Free Period Ended — 1 Feb Started!</b><br><span id="payBannerText"></span><br><button onclick="show('premium',document.querySelectorAll('.nav button')[3])" style="background:#fff;color:#DC2626;border:0;padding:10px 16px;border-radius:8px;font-weight:800;margin-top:6px">Pay 5k Now to Continue ⭐</button></div>
 <div id="premiumBanner" class="hide premiumBanner">⭐ You are PREMIUM — <span id="premiumUntil"></span></div>
-<div class="statsbar hide"><span id="totalProducts">0</span><span id="totalSellers">0</span><span id="totalComments">0</span><span id="bannedCount">0</span></div>
+<!-- HIDDEN ON HOME: Goods / Sellers / Comments are NOT shown here. Only in Admin. Values still updated in background for Admin -->
+<div class="statsbar"><div class="statbox"><b id="totalProducts">0</b><span>Products in Store</span></div><div class="statbox"><b id="totalSellers">0</b><span>Sellers</span></div><div class="statbox"><b id="totalComments">0</b><span>Comments</span></div><div class="statbox"><b>⭐</b><span>Premium</span></div></div>
+<div class="hide"><span id="bannedCount">0</span></div>
 <div id="page-home"><div class="cats" id="cats"></div><div style="padding:0 14px"><div class="priceFilter" id="priceFilter"><button onclick="setPrice('')" class="on" id="pf_all">All Prices</button><button onclick="setPrice(50000)" id="pf_50000">Under 50k</button><button onclick="setPrice(100000)" id="pf_100000">Under 100k</button><button onclick="setPrice(500000)" id="pf_500000">Under 500k</button><button onclick="setPrice(1000000)" id="pf_1000000">Under 1M</button></div></div><div class="card" onclick="clearFilters()"><b>🔥 Trending in Uganda</b><br><small id="trendNote">⭐ Premium ads show first • Tap to see ALL ads</small></div><div id="list" class="grid"><p>Loading ads...</p></div><div class="card" onclick="show('sell',document.querySelectorAll('.nav button')[2])"><b>➕ Sell Something?</b><br><small>Tap here to post your ad FREE</small></div><div class="card"><h3>About Sanyu Market</h3><p style="font-size:14px;line-height:1.5">Sanyu Market is Uganda's trusted marketplace to buy and sell in Mitooma and the whole Uganda. Tap any photo to see it full screen clearly. Buy phones, cars, land, property, furniture, fashion, food and farming products. Sellers post FREE until 31 Jan. Paying starts 1 Feb. Buyers pay ONLY after they see the product — Pay After You See. No advance payment, no scams. Search for sanyumarket on Google to find us.</p></div><div class="card" onclick="show('terms',null)"><b>📜 Terms & Conditions</b><br><small>Tap to read Sanyu rules — Pay After You See, No Scams</small></div></div>
 <div id="page-sell" class="hide"><div class="card"><h2>Post an Ad — FREE until 31 Jan</h2><div class="safeBox" style="margin:0 0 10px">✅ <b>Post once, it stays.</b><br><small>Your ad is saved safely. Future updates will never delete it — you will never need to post again.</small></div><p id="myPlanInfo"></p><p id="myRegInfo" style="font-size:13px;color:#555"></p>
 <input id="title" placeholder="What are you selling? e.g. iPhone 11">
@@ -104,17 +127,18 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <div class="plan hot"><h3>⭐ STARTER — 5,000 UGX / month</h3><p>✅ Post 10 ads<br>✅ TOP for 7 days — your ads show first<br>✅ ✅ Verified Seller badge</p><button class="btn" onclick="choosePlan('STARTER',5000)">Pay 5,000 with MoMo →</button></div>
 <div class="plan"><h3>👑 BUSINESS — 15,000 UGX / month</h3><p>✅ UNLIMITED ads<br>✅ TOP for 30 days — always on top<br>✅ ✅ Verified + Gold badge</p><button class="btn" onclick="choosePlan('BUSINESS',15000)">Pay 15,000 with MoMo →</button></div>
 <div class="card" style="margin:0"><h3>How to Pay (2 steps) — Paying starts 1 Feb 2027</h3><p><b>Step 1:</b> Send money via MTN MoMo / Airtel to:<br><b style="font-size:20px;color:#FF6B00">— MoMo Number To Be Added —</b></p><p><b>Step 2:</b> Enter Transaction ID:</p><input id="payPhone" placeholder="Your Phone e.g. 0773..."><input id="payTx" placeholder="MoMo Transaction ID"><input id="payPlan" placeholder="Plan - STARTER or BUSINESS"><div class="termsBox"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="agreePay" style="width:auto;margin-top:3px"> <span>☑️ I agree to <b onclick="show('terms',null)" style="color:#FF6B00;text-decoration:underline;cursor:pointer">Sanyu Terms</b> — Premium is for promotion only, no guarantee of sales, no refund after activation unless Sanyu fails to show my ad.</span></label></div><button class="btn" onclick="submitPayment()">I Have Paid — Activate My Premium ✅</button><p id="payMsg"></p><p><small>After you pay, your OLD ads are automatically put back on TOP. You do NOT need to re-post.</small></p></div></div></div>
-<div id="page-profile" class="hide"><div class="card"><h2>👤 My Sanyu</h2><p id="profilePremium"></p><p id="profileReg"></p><button class="btn" onclick="show('premium',document.querySelectorAll('.nav button')[3])">⭐ Go Premium — From 5k/month (From 1 Feb)</button><br><br><button class="btn" style="background:#1A7F37" onclick="show('saved',document.querySelectorAll('.nav button')[1])">❤️ My Saved Ads</button><br><br><button class="btn" onclick="installApp()">📥 Install Sanyu App</button><br><br><button class="btn" style="background:#fff;color:#333;border:1px solid #ddd" onclick="show('terms',null)">📜 Terms & Conditions</button><p><small>Sanyu Market — Buy & Sell in Whole Uganda — sanyumarket.com</small></p></div></div>
-<div id="page-admin" class="hide"><div class="card"><h2>🛡️ Admin Panel — Private</h2><p>Welcome Admin. Only you can see these numbers. Only you can DELETE.</p>
-<div class="adminStats"><div class="adminStat"><b id="adminProducts">0</b><span>Goods in Store</span></div><div class="adminStat"><b id="adminSellers">0</b><span>Sellers</span></div><div class="adminStat"><b id="adminComments">0</b><span>Comments</span></div><div class="adminStat"><b id="adminBanned">0</b><span>Banned</span></div></div>
+<div id="page-profile" class="hide"><div class="card"><h2>👤 My Sanyu</h2><p id="profilePremium"></p><p id="profileReg"></p><button class="btn" onclick="show('premium',document.querySelectorAll('.nav button')[3])">⭐ Go Premium — From 5k/month (From 1 Feb)</button><br><br><button class="btn" style="background:#1A7F37" onclick="show('saved',document.querySelectorAll('.nav button')[1])">❤️ My Saved Ads</button><br><br><button class="btn" onclick="installApp()">📥 Install Sanyu App - Easy Steps</button><br><br><button class="btn" style="background:#fff;color:#333;border:1px solid #ddd" onclick="show('terms',null)">📜 Terms & Conditions</button><p><small>Sanyu Market — Buy & Sell in Whole Uganda — sanyumarket.com</small></p></div></div>
+<div id="page-admin" class="hide"><div class="card"><h2>🛡️ Admin Panel — Private</h2><p>Welcome Admin. ONLY you see these boxes. Tap a box to view + Delete.</p>
+<div class="adminStats"><div class="adminStat" onclick="adminOpen('products')"><b id="adminProducts">0</b><span>🛍️ Goods in Store<br><small>Tap to view + Delete</small></span></div><div class="adminStat" onclick="adminOpen('sellers')"><b id="adminSellers">0</b><span>👥 Sellers<br><small>Tap to view + Delete / Ban</small></span></div><div class="adminStat" onclick="adminOpen('comments')"><b id="adminComments">0</b><span>💬 Comments<br><small>Tap to view + Delete</small></span></div><div class="adminStat" onclick="adminOpen('banned')"><b id="adminBanned">0</b><span>⛔ Banned<br><small>Tap to view + Unban</small></span></div></div>
+<div id="adminDetail" style="background:#fff7ed;border:2px solid #FFB800;border-radius:12px;padding:10px;margin-bottom:12px" class="hide"><h3 id="adminDetailTitle" style="margin:0 0 8px">Details</h3><div id="adminDetailBody"></div><button class="btn" style="background:#333;margin-top:8px" onclick="document.getElementById('adminDetail').classList.add('hide')">Close Details ✕</button></div>
 <button class="btn" style="background:#333" onclick="show('home',document.querySelectorAll('.nav button')[0])">← Back to Home — You will still see DELETE on ads</button><hr>
-<h3>🗑️ All Ads — Tap Delete to Remove Forever</h3><p><small>This deletes from Supabase — it will disappear for everyone immediately. Cannot undo.</small></p><div id="adminAdsList"></div>
-<h3>⏰ Expiring in 2 Days — Auto Reminder List</h3><div id="expiringList"></div>
-<h3>👥 All Registered Customers — Delete if you don't want</h3><div id="allUsersList"></div>
+<h3>🗑️ All Ads — Tap Delete to Remove Forever</h3><div id="adminAdsList"></div>
+<h3>⏰ Expiring in 2 Days — Reminder + Renew</h3><div id="expiringList"></div>
+<h3>👥 All Registered Customers — Remind + Ban + Delete</h3><div id="allUsersList"></div>
 <h3>💬 All Comments — Delete bad comments</h3><div id="adminCommentsList"></div>
-<h3>Reports</h3><div id="reportList"></div>
-<h3>Banned List</h3><div id="bannedList"></div>
-<h3>Premium Payments</h3><div id="paymentList"></div></div></div>
+<h3>Reports — Ban + Delete Report</h3><div id="reportList"></div>
+<h3>Banned List — Unban</h3><div id="bannedList"></div>
+<h3>Premium Payments — Confirm + Delete</h3><div id="paymentList"></div></div></div>
 <div id="page-terms" class="hide"><div class="card"><h2>📜 Sanyu Market — Terms & Conditions</h2><p><small>Last updated: 30 Dec 2026 • By using Sanyu Market, you agree to all terms below.</small></p>
 <h3>1. Pay After You See</h3><p>Never send money before you see the product. Sanyu does NOT ask you to pay in advance. If a seller asks for advance payment, DO NOT send. Report them immediately. Sanyu is not responsible if you send money before seeing the product.</p>
 <h3>2. Real Photos Only</h3><p>You must post your own real photos. No stolen photos from Google / Jiji / Facebook. No fake photos. Fake photos = ad deleted + ban. Buyers can tap any photo to see it full-screen clearly before buying.</p>
@@ -136,7 +160,9 @@ let isAdminMode=false;
 function exitAdmin(){ isAdminMode=false; document.getElementById('adminBar').classList.add('hide'); render(); }
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;});
-function installApp(){ if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;});} else{alert('To Install:\n\nAndroid: Tap ⋮ menu → Add to Home Screen / Install App\n\niPhone: Tap Share button → Add to Home Screen\n\nThen Sanyu will be on your phone like an app!');} }
+function installApp(){ document.getElementById('installModal').classList.add('open'); }
+function closeInstall(){ document.getElementById('installModal').classList.remove('open'); }
+function tryAutoInstall(){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; closeInstall(); }); } }
 let modalPhotos=[], modalIndex=0, modalTitle='';
 function openPhoto(adId, idx){
   let a=allAds.find(x=>String(x.id)===String(adId)); if(!a) return;
@@ -196,7 +222,7 @@ function daysLeftPremium(){if(isFreePeriod()) return daysLeftFree(); if(!myPremi
 function premiumLabel(){if(isFreePeriod()) return 'FREE until 31 Jan 2027 - Paying starts 1 Feb'; if(isPaidPremium()) return myPremium.plan+' until '+new Date(myPremium.until).toLocaleDateString()+' ('+daysLeftPremium()+' days left)'; return 'FREE (3 ads only) - Paying starts 1 Feb';}
 function onSearch(val){
   let v=(val||'').trim();
-  if(v.toLowerCase()===ADMIN_PASS.toLowerCase()){ document.getElementById('q').value=''; isAdminMode=true; document.getElementById('adminBar').classList.remove('hide'); renderAdmin(); show('home',document.querySelectorAll('.nav button')[0]); render(); return; }
+  if(v.toLowerCase()===ADMIN_PASS.toLowerCase()){ document.getElementById('q').value=''; isAdminMode=true; document.getElementById('adminBar').classList.remove('hide'); renderAdmin(); show('admin',null); render(); return; }
   let catPage=document.getElementById('page-category');
   if(!catPage.classList.contains('hide')){ show('home',document.querySelectorAll('.nav button')[0]); }
   render();
@@ -263,6 +289,16 @@ function deleteAllAdsOfPhone(phone){
   let toDel=allAds.filter(a=>String(a.phone)===String(phone));
   Promise.all(toDel.map(a=>fetch(SUPABASE_URL+'/rest/v1/ads?id=eq.'+a.id,{method:'DELETE',headers:HEADERS}))).then(()=>{ load(); renderAdmin(); });
 }
+function openStats(type){ return; }
+function adminOpen(type){
+  let box=document.getElementById('adminDetail'); box.classList.remove('hide');
+  let title=document.getElementById('adminDetailTitle'); let body=document.getElementById('adminDetailBody');
+  if(type==='products'){ title.innerText='🛍️ Goods in Store - '+allAds.length+' - Tap Delete to remove'; body.innerHTML=allAds.map(a=>`<div class="commentbox"><b>${a.title}</b> - UGX ${Number(a.price).toLocaleString()} - ${a.phone}<br><button class="delBtnSmall" onclick="deleteAd(${a.id},'${(a.title||'').replace(/'/g,'')}')">🗑️ Delete This Good</button></div>`).join('')||'No goods yet.'; }
+  if(type==='sellers'){ let sellers=[...new Set(allAds.map(a=>String(a.phone)))]; title.innerText='👥 Sellers - '+sellers.length+' - Tap to Delete / Ban'; body.innerHTML=sellers.map(ph=>{let cnt=allAds.filter(a=>String(a.phone)===ph).length; return `<div class="commentbox"><b>${ph}</b> - ${cnt} goods<br><button class="smallbtn" onclick="banUser('${ph}',-1)">🚫 Ban Seller</button> <button class="delBtnSmall" onclick="deleteAllAdsOfPhone('${ph}')">🗑️ Delete All Their Goods</button> <button class="delBtnSmall" onclick="deleteUser('${ph}')">🗑️ Delete Seller</button></div>`}).join('')||'No sellers yet.'; }
+  if(type==='comments'){ let allC=[]; Object.keys(comments).forEach(adId=>{ comments[adId].forEach((c,idx)=>{ let ad=allAds.find(a=>String(a.id)===String(adId)); allC.push({adId,idx,c,adTitle:ad?ad.title:'Deleted Ad'}); }); }); title.innerText='💬 Comments - '+allC.length+' - Tap Delete to remove'; body.innerHTML=allC.map(x=>`<div class="commentbox"><b>${x.c.name}</b> on <b>${x.adTitle}</b><br>${x.c.txt}<br><button class="delBtnSmall" onclick="deleteComment('${x.adId}',${x.idx})">🗑️ Delete Comment</button></div>`).join('')||'No comments yet.'; }
+  if(type==='banned'){ title.innerText='⛔ Banned - '+banned.length; body.innerHTML=banned.map(b=>`<div class="commentbox">⛔ ${b} <button class="smallbtn" onclick="unban('${b}')">Unban</button></div>`).join('')||'None banned.'; }
+  box.scrollIntoView({behavior:'smooth'});
+}
 const CATS=[['🚗','Vehicles'],['🏠','Property'],['📱','Phones & Tablets'],['💻','Electronics'],['🛋️','Home & Furniture'],['👗','Fashion'],['💄','Health & Beauty'],['💇','Beauty & Personal'],['⚽','Sports & Outdoors'],['🔧','Services'],['🏗️','Repair & Construction'],['🏭','Commercial Equipment'],['🎉','Leisure & Activities'],['👶','Babies & Kids'],['🌾','Food, Agriculture & Farming'],['🐐','Animals & Pets'],['💼','Jobs'],['📄','Seeking Work - CVs'],['🏢','Business & Industry'],['✨','Other']];
 function buildCats(){ document.getElementById('cats').innerHTML=CATS.map(c=>`<div class="cat ${curCat===c[1]?'on':''}" onclick="openCategory('${c[1]}')"><span>${c[0]}</span>${c[1]}</div>`).join(''); }
 buildCats();
@@ -275,7 +311,6 @@ function openCategory(cat){
   document.getElementById('catList').innerHTML=list.length?list.map(adCard).join(''):`<div class="card"><p>No ads in ${cat} yet.</p><button class="btn" onclick="show('sell',document.querySelectorAll('.nav button')[2])">Post First Ad in ${cat} →</button></div>`;
   window.scrollTo(0,0);
 }
-function openStats(type){ return; }
 function clearFilters(){ curCat=''; priceMax=''; document.getElementById('q').value=''; document.getElementById('locFilter').value=''; document.querySelectorAll('#priceFilter button').forEach(b=>b.classList.remove('on')); document.getElementById('pf_all').classList.add('on'); buildCats(); show('home',document.querySelectorAll('.nav button')[0]); render(); }
 function setCat(c){ openCategory(c); }
 function setPrice(v){priceMax=v;document.querySelectorAll('#priceFilter button').forEach(b=>b.classList.remove('on'));document.getElementById('pf_'+(v||'all')).classList.add('on');show('home',document.querySelectorAll('.nav button')[0]);render();window.scrollTo(0,400);}
@@ -301,13 +336,13 @@ function renderAdmin(){
   document.getElementById('adminAdsList').innerHTML=allAds.length?allAds.map(a=>{let imgs=getAdImages(a);return `<div class="commentbox" style="display:flex;gap:8px;align-items:center">${imgs.length?`<img src="${imgs[0]}" style="width:50px;height:50px;object-fit:cover;border-radius:8px" onclick="openPhoto(${a.id},0)">`:''}<div style="flex:1"><b>${a.title}</b><br><small>UGX ${Number(a.price).toLocaleString()} • ${a.phone} • ${a.location||''}</small></div><button class="delBtnSmall" onclick="deleteAd(${a.id},'${(a.title||'').replace(/'/g,'')}')">🗑️ Delete</button></div>`}).join(''):'No ads yet.';
   let now=new Date();
   let expiring=users.filter(u=>{let diff=(new Date(u.expiry)-now)/(1000*60*60*24); return diff<=2 && diff>=0;});
-  document.getElementById('expiringList').innerHTML=expiring.length?expiring.map(u=>{let until=new Date(u.expiry);return `<div class="commentbox"><b>${u.phone} — ${u.plan}</b><br>Registered: ${new Date(u.registeredAt).toLocaleDateString()}<br>Expires: ${until.toLocaleDateString()} at ${until.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}<br><button class="btn" style="background:#25D366;margin-top:6px" onclick="sendReminderTo('${u.phone}','${u.plan}','${u.expiry}')">💬 Send Reminder WhatsApp</button></div>`}).join(''):'No one expiring in next 2 days.';
-  document.getElementById('allUsersList').innerHTML=users.length?users.map(u=>`<div class="commentbox"><b>${u.phone}</b> — ${u.plan}<br>Registered: ${new Date(u.registeredAt).toLocaleDateString()} at ${new Date(u.registeredAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}<br>Expiry: ${new Date(u.expiry).toLocaleDateString()}<br><button class="delBtnSmall" onclick="deleteUser('${u.phone}')">🗑️ Delete User</button> <button class="delBtnSmall" style="background:#333" onclick="deleteAllAdsOfPhone('${u.phone}')">🗑️ Delete ALL Their Ads</button></div>`).join(''):'No customers registered yet.';
+  document.getElementById('expiringList').innerHTML=expiring.length?expiring.map(u=>{let until=new Date(u.expiry);return `<div class="commentbox"><b>${u.phone} — ${u.plan}</b><br>Registered: ${new Date(u.registeredAt).toLocaleDateString()}<br>Expires: ${until.toLocaleDateString()} at ${until.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}<br><button class="btn" style="background:#25D366;margin-top:6px" onclick="sendReminderTo('${u.phone}','${u.plan}','${u.expiry}')">💬 Send Reminder WhatsApp</button> <button class="btn" style="background:#FF6B00;margin-top:6px" onclick="show('premium',null)">⭐ Renew Premium</button></div>`}).join(''):'No one expiring in next 2 days.';
+  document.getElementById('allUsersList').innerHTML=users.length?users.map(u=>`<div class="commentbox"><b>${u.phone}</b> — ${u.plan}<br>Registered: ${new Date(u.registeredAt).toLocaleDateString()} at ${new Date(u.registeredAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}<br>Expiry: ${new Date(u.expiry).toLocaleDateString()}<br><button class="smallbtn" onclick="sendReminderTo('${u.phone}','${u.plan}','${u.expiry}')">💬 Remind</button> <button class="smallbtn" onclick="banUser('${u.phone}',-1)">🚫 Ban</button> <button class="delBtnSmall" onclick="deleteUser('${u.phone}')">🗑️ Delete User</button> <button class="delBtnSmall" style="background:#333" onclick="deleteAllAdsOfPhone('${u.phone}')">🗑️ Delete ALL Their Ads</button></div>`).join(''):'No customers registered yet.';
   let allC=[]; Object.keys(comments).forEach(adId=>{ comments[adId].forEach((c,idx)=>{ let ad=allAds.find(a=>String(a.id)===String(adId)); allC.push({adId,idx,c,adTitle:ad?ad.title:'Deleted Ad'}); }); });
   document.getElementById('adminCommentsList').innerHTML=allC.length?allC.map(x=>`<div class="commentbox"><b>${x.c.name}</b> on <b>${x.adTitle}</b><br>${x.c.txt}<br><button class="delBtnSmall" onclick="deleteComment('${x.adId}',${x.idx})">🗑️ Delete Comment</button></div>`).join(''):'No comments yet.';
-  document.getElementById('reportList').innerHTML=reports.length?reports.map((r,i)=>`<div class="commentbox"><b>${r.title} (${r.phone})</b><br>${r.reason}<br><button class="btn" onclick="banUser('${r.phone}',${i})">🚫 BAN</button> <button class="delBtnSmall" onclick="deleteReport(${i})">🗑️ Delete Report</button></div>`).join(''):'No reports.';
+  document.getElementById('reportList').innerHTML=reports.length?reports.map((r,i)=>`<div class="commentbox"><b>${r.title} (${r.phone})</b><br>${r.reason}<br><button class="btn" onclick="banUser('${r.phone}',${i})">🚫 BAN Seller</button> <button class="delBtnSmall" onclick="deleteReport(${i})">🗑️ Delete Report</button></div>`).join(''):'No reports.';
   document.getElementById('bannedList').innerHTML=banned.length?banned.map(b=>`<div class="commentbox">⛔ ${b} <button class="smallbtn" onclick="unban('${b}')">Unban</button></div>`).join(''):'None';
-  document.getElementById('paymentList').innerHTML=payments.length?payments.map((p,i)=>`<div class="commentbox"><b>${p.plan} - ${p.phone}</b><br>Tx: ${p.tx}<br>${p.date} - ${p.status}<br><button class="smallbtn" onclick="confirmPayment(${i})">Confirm</button> <button class="delBtnSmall" onclick="deletePayment(${i})">🗑️ Delete</button></div>`).join(''):'No payments yet';}
+  document.getElementById('paymentList').innerHTML=payments.length?payments.map((p,i)=>`<div class="commentbox"><b>${p.plan} - ${p.phone}</b><br>Tx: ${p.tx}<br>${p.date} - ${p.status}<br><button class="smallbtn" onclick="confirmPayment(${i})">✅ Confirm Payment</button> <button class="delBtnSmall" onclick="deletePayment(${i})">🗑️ Delete Payment</button></div>`).join(''):'No payments yet';}
 function confirmPayment(i){payments[i].status='CONFIRMED';localStorage.setItem('sanyu_payments',JSON.stringify(payments));renderAdmin();}
 function banUser(ph,i){if(!banned.includes(ph))banned.push(ph);if(i>=0)reports.splice(i,1);saveExtra();renderAdmin();render();}
 function unban(b){banned=banned.filter(x=>x!==b);saveExtra();renderAdmin();render();}
