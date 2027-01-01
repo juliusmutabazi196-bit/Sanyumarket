@@ -73,6 +73,22 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 .installSheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;max-height:85vh;overflow:auto}
 .stepBox{display:flex;gap:12px;background:#f8fafc;border-radius:12px;padding:12px;margin:8px 0;align-items:flex-start}
 .stepNum{background:#FF6B00;color:#fff;width:32px;height:32px;border-radius:50%;text-align:center;line-height:32px;font-weight:900;flex-shrink:0}
+/* --- COMPUTER / DESKTOP - Makes Sanyu look like Jiji on laptop --- */
+@media (min-width: 768px){
+  body{ max-width: 1100px; margin: 0 auto; background: #e9e9e9; box-shadow: 0 0 30px rgba(0,0,0,0.1); }
+  header{ border-radius: 0 0 16px 16px; }
+  .top{ max-width: 1000px; margin: 0 auto; }
+  .cats{ grid-template-columns: repeat(8, 1fr); }
+  .grid{ grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .ad img{ height: 180px; }
+  .mito, .safeBox, .card{ margin-left: auto; margin-right: auto; max-width: 1000px; }
+  .nav{ max-width: 1100px; left: 50%; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
+  #page-sell .card, #page-premium .card{ max-width: 700px; margin-left: auto; margin-right: auto; }
+  #photoModal img{ max-height: 85vh; max-width: 900px; }
+}
+@media (min-width: 1200px){
+  .grid{ grid-template-columns: repeat(5, 1fr); }
+}
 </style></head><body>
 <div id="adminBar" class="hide adminModeBar">🛡️ ADMIN MODE ON — You can DELETE any ad below <button onclick="exitAdmin()" style="background:#fff;color:#111;border:0;padding:6px 12px;border-radius:20px;font-weight:800;margin-left:8px">Exit Admin ✕</button></div>
 <div id="photoModal"><div class="topRow"><span id="modalTitle" style="font-weight:800">Product Photo</span><button class="closeBtn" onclick="closePhoto()">✕</button></div><img id="modalImg" src=""><div class="navRow"><button class="navBtn" onclick="prevPhoto()">◀</button><span class="count" id="modalCount">1 / 1</span><button class="navBtn" onclick="nextPhoto()">▶</button></div><p style="color:#ccc;font-size:13px;margin-top:10px">Tap ✕ or tap outside to close • No disturbance</p></div>
@@ -105,7 +121,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd
 <div id="remindBanner" class="hide remindBanner">⏰ <b>Reminder: Your Premium Ends Soon!</b><br><span id="remindText"></span><br><button onclick="sendMyReminder()" style="background:#25D366;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:800;margin-top:6px">💬 Send Reminder to My WhatsApp</button><br><button onclick="show('premium',document.querySelectorAll('.nav button')[3])" style="background:#FF6B00;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:800;margin-top:6px">Pay 5k Now to Renew ⭐</button></div>
 <div id="payBanner" class="hide payBanner">⏰ <b>Free Period Ended — 1 Feb Started!</b><br><span id="payBannerText"></span><br><button onclick="show('premium',document.querySelectorAll('.nav button')[3])" style="background:#fff;color:#DC2626;border:0;padding:10px 16px;border-radius:8px;font-weight:800;margin-top:6px">Pay 5k Now to Continue ⭐</button></div>
 <div id="premiumBanner" class="hide premiumBanner">⭐ You are PREMIUM — <span id="premiumUntil"></span></div>
-<!-- HIDDEN ON HOME: Goods / Sellers / Comments are NOT shown here. Only in Admin. Values still updated in background for Admin -->
 <div class="statsbar"><div class="statbox"><b id="totalProducts">0</b><span>Products in Store</span></div><div class="statbox"><b id="totalSellers">0</b><span>Sellers</span></div><div class="statbox"><b id="totalComments">0</b><span>Comments</span></div><div class="statbox"><b>⭐</b><span>Premium</span></div></div>
 <div class="hide"><span id="bannedCount">0</span></div>
 <div id="page-home"><div class="cats" id="cats"></div><div style="padding:0 14px"><div class="priceFilter" id="priceFilter"><button onclick="setPrice('')" class="on" id="pf_all">All Prices</button><button onclick="setPrice(50000)" id="pf_50000">Under 50k</button><button onclick="setPrice(100000)" id="pf_100000">Under 100k</button><button onclick="setPrice(500000)" id="pf_500000">Under 500k</button><button onclick="setPrice(1000000)" id="pf_1000000">Under 1M</button></div></div><div class="card" onclick="clearFilters()"><b>🔥 Trending in Uganda</b><br><small id="trendNote">⭐ Premium ads show first • Tap to see ALL ads</small></div><div id="list" class="grid"><p>Loading ads...</p></div><div class="card" onclick="show('sell',document.querySelectorAll('.nav button')[2])"><b>➕ Sell Something?</b><br><small>Tap here to post your ad FREE</small></div><div class="card"><h3>About Sanyu Market</h3><p style="font-size:14px;line-height:1.5">Sanyu Market is Uganda's trusted marketplace to buy and sell in Mitooma and the whole Uganda. Tap any photo to see it full screen clearly. Buy phones, cars, land, property, furniture, fashion, food and farming products. Sellers post FREE until 31 Jan. Paying starts 1 Feb. Buyers pay ONLY after they see the product — Pay After You See. No advance payment, no scams. Search for sanyumarket on Google to find us.</p></div><div class="card" onclick="show('terms',null)"><b>📜 Terms & Conditions</b><br><small>Tap to read Sanyu rules — Pay After You See, No Scams</small></div></div>
